@@ -20,6 +20,7 @@ Excluded detectors with no bearing on security: `naming-convention`, `solc-versi
 `forge test` runs three kinds of tests:
 
 - **Unit tests** (`test/EtherHeirloom.t.sol`, `test/Test01` to `Test17`): specific scenarios, edge cases and earlier review findings.
+- **Branch coverage tests** (`test/Test20_BranchCoverage.t.sol`): fee and refund transfers that fail (a recipient or caller that rejects ETH), constructor checks, re-indexing of the heir's list when one of several plans drops the heir, pagination edges.
 - **Fuzz tests** (`test/Test18_Fuzz.t.sol`): each rule is checked against random balances, shares, dates, fees and callers. For example: shares are accepted only if they add up to exactly 100%; nothing can be claimed before the date; each heir gets exactly their share rounded down; anyone may trigger delivery but the tokens go to the heir, never to the caller; a revoked approval stops all deliveries; tokens received later are shared by the same percentages; overpaid fees are refunded.
 - **Invariant tests** (`test/Test19_Invariants.t.sol`): random sequences of real actions (create or change the plan, move the date, revoke or restore the approval, receive or spend tokens, let time pass, deliver to random heirs from random callers). After every step these must hold:
   - the contract never holds tokens or ETH;
@@ -27,5 +28,16 @@ Excluded detectors with no bearing on security: `naming-convention`, `solc-versi
   - nothing is delivered before the date;
   - tokens leave the owner only towards the heir they were claimed for, and the caller never gains anything;
   - the contract's record of delivered amounts matches what heirs actually received.
+
+Every reachable branch of `contracts/EtherHeirloom.sol` is covered (98 % of lines, 100 % of functions). The 9 branches that coverage still reports as missed cannot be reached through the public functions; they are defensive checks kept from earlier versions:
+
+| Line | Check | Why it cannot trigger |
+|---|---|---|
+| 194, 321, 354 | `protocolFeeRecipient == address(0)` | The constructor and `updateFeeRecipient` both reject the zero address. |
+| 195, 355 | `msg.sender == address(0)` | No transaction can be sent from the zero address. |
+| 239 | `_beneficiary == address(0)` in `_setupLegacyInternal` | `setupLegacies` already rejects zero addresses before calling it. |
+| 274 | `!legacy.isActive` in `_removeLegacy` | Only called for heirs taken from the owner's active list. |
+| 303 | owner-list swap in `_removeFromTrackingLists` | Heirs are always removed from the end of the owner's list. |
+| 394 | `legacy.owner != _owner` | A stored plan always records the owner it is stored under. |
 
 CI uses a stronger profile (`FOUNDRY_PROFILE=ci`: 5 000 fuzz runs per test, 500 invariant sequences of 500 calls each) and prints a coverage summary for the contract in each run.
