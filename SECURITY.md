@@ -24,10 +24,11 @@ We aim to acknowledge reports within a few days and keep you updated until the i
 
 ## Rewards
 
-We reward valid, previously unreported findings at our discretion. The amount depends on severity and impact, with the greatest weight on anything that lets tokens reach anyone other than the listed heirs. With your permission we credit you once the issue is resolved.
+Any reward for a valid, previously unreported finding is at our sole discretion, and we may decide not to give one. Findings already known to us, or listed below, do not qualify. With your permission we credit you once the issue is resolved.
 
-## Known limitations (by design)
+## Known limitations
 
 - The owner keeps full control: they can replace the plan, move the date or revoke an approval at any time, so a plan pays only what the owner still allows.
 - After the date anyone may call `claimLegacies`; tokens still go only to the listed heir.
 - Tokens with fees on transfer, rebasing or pausing can deliver less than expected.
+- If the owner removes an heir who has already received tokens, the pool used for the remaining heirs still counts those past deliveries, so the remaining heirs' payouts depend on that history. Tokens still go only to heirs in the current plan. This is changed in the next version of the contract.
