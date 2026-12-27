@@ -32,3 +32,4 @@ Any reward for a valid, previously unreported finding is at our sole discretion,
 - After the date anyone may call `claimLegacies`; tokens still go only to the listed heir.
 - Tokens with fees on transfer, rebasing or pausing can deliver less than expected.
 - If the owner removes an heir who has already received tokens, the pool used for the remaining heirs still counts those past deliveries, so the remaining heirs' payouts depend on that history. Tokens still go only to heirs in the current plan. This is changed in the next version of the contract.
+- Tokens that call the recipient during a transfer (ERC-777 style hooks): a delivery is recorded from the heir's balance change, so an heir whose hook moves the tokens on during the transfer is recorded as receiving nothing and can claim again beyond their share. Only plans that include such a token are affected; plain ERC-20 tokens are not. This is changed in the next version of the contract.
