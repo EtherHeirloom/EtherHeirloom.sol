@@ -76,7 +76,7 @@ await walletClient.writeContract({
 
 await walletClient.writeContract({
   account, chain: mainnet, address: TOKEN, abi: erc20Abi, functionName: "approve",
-  args: [HEIRLOOM, maxUint256], // or a fixed amount
+  args: [HEIRLOOM, maxUint256], // unlimited: needed for tokens that arrive later; 0 revokes
 });
 ```
 
